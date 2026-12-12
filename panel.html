@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column; color: #fff;
+    font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    /* tint over the acrylic, plus a soft top highlight for the glass edge */
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 90px), rgba(18,18,22,.38);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  header { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
+  header button { padding: 4px 10px; border-radius: 999px; font-size: 12px; color: rgba(255,255,255,.75); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header button:hover, #action:hover { background: rgba(255,255,255,.14); color: #fff; }
+  header .spacer { flex: 1; }
+  button:focus-visible { outline: 2px solid rgba(255,255,255,.6); outline-offset: 1px; }
+
+  #list { flex: 1; overflow-y: auto; padding: 6px 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+  #list::-webkit-scrollbar { width: 6px; }
+  #list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 3px; }
+  #empty { margin: auto; text-align: center; color: rgba(255,255,255,.55); }
+  .user { align-self: flex-end; max-width: 85%; padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: rgba(255,255,255,.16); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .claude { overflow-wrap: anywhere; }
+  .claude > :first-child { margin-top: 0; } .claude > :last-child { margin-bottom: 0; }
+  .claude h1, .claude h2, .claude h3 { font-size: 15px; margin: 12px 0 4px; }
+  .claude a { color: #9CCBFF; }
+  .claude code { font: 12.5px Consolas, monospace; background: rgba(0,0,0,.28); padding: 1px 5px; border-radius: 5px; }
+  .claude pre { background: rgba(0,0,0,.32); padding: 10px 12px; border-radius: 10px; overflow-x: auto; }
+  .claude pre code { background: none; padding: 0; }
+  .claude table { border-collapse: collapse; } .claude td, .claude th { border: 1px solid rgba(255,255,255,.2); padding: 3px 8px; }
+  .tool { font: 12px Consolas, monospace; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .error { padding: 8px 12px; border-radius: 12px; background: rgba(214,69,69,.28); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ask { padding: 10px 12px; border-radius: 14px; background: rgba(229,165,10,.2); box-shadow: inset 0 0 0 1px rgba(229,165,10,.45); }
+  .ask code { display: block; margin: 6px 0 10px; font: 12.5px Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ask button { padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,.16); margin-right: 6px; }
+  .ask button:hover:enabled { background: rgba(255,255,255,.3); }
+  .ask button:disabled { opacity: .4; cursor: default; }
+
+  footer { display: flex; align-items: flex-end; gap: 8px; margin: 0 12px 12px; padding: 6px 6px 6px 14px; border-radius: 22px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  textarea { flex: 1; resize: none; border: 0; outline: 0; background: none; color: #fff; font: inherit; padding: 5px 0; max-height: 120px; }
+  textarea::placeholder { color: rgba(255,255,255,.5); }
+  .round { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; }
+  #action { background: rgba(255,255,255,.18); }
+  #mic { color: rgba(255,255,255,.75); margin-right: -4px; }
+  #mic:hover { background: rgba(255,255,255,.14); color: #fff; }
+  #mic[data-mode=rec] { background: #D64545; color: #fff; animation: rec 1.2s ease-in-out infinite; }
+  #mic[data-mode=busy] { opacity: .45; cursor: progress; }
+  @keyframes rec { 50% { box-shadow: 0 0 0 5px rgba(214,69,69,.3); } }
+</style>
+</head>
+<body data-state="idle">
+  <header>
+    <button id="folder" title="Change the folder Claude works in"></button>
+    <span class="spacer"></span>
+    <button id="handoff" title="Write a handoff note so you can continue this in the Claude desktop app">Hand off</button>
+    <button id="new">New chat</button>
+  </header>
+  <div id="list"><div id="empty">Ask me anything, or give me something to build.</div></div>
+  <footer>
+    <textarea id="input" rows="1" placeholder="Ask Claude…" aria-label="Message" autofocus></textarea>
+    <button id="mic" class="round" aria-label="Dictate" title="Dictate: click to record, click again to stop">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <button id="action" class="round" aria-label="Send">↑</button>
+  </footer>
+  <script src="node_modules/marked/lib/marked.umd.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

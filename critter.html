@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+  svg { width: 160px; height: 128px; cursor: pointer; touch-action: none; shape-rendering: crispEdges; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+  svg * { transform-box: fill-box; transform-origin: center; }
+  #critter { transition: transform .12s; }
+  svg:hover #critter { transform: translateY(-1px); }
+  svg:active #critter { transform: translateY(1px); }
+
+  /* peeking: sunk so only ears and eyes show; walks out when [data-out] is set */
+  #peek { transform: translateY(11px); transition: transform .55s cubic-bezier(.3,1.3,.6,1); }
+  body:not([data-out]) svg:hover #peek { transform: translateY(9px); }
+  [data-out] #peek { transform: none; }
+  .walking #walk { animation: waddle .2s linear infinite; }
+  .walking .leg { animation: step .2s linear infinite; }
+  .walking .leg.b { animation-delay: .1s; }
+  @keyframes waddle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  @keyframes step { 50% { transform: translateY(-1px); } }
+
+  /* everything state-specific is hidden until its state turns it on */
+  #hat, #pan, #cake, .steam, #stack, .badge { opacity: 0; }
+
+  .eye { animation: blink 4s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+  /* cooking and asking: hat on, pan out */
+  [data-state=cooking] #hat, [data-state=asking] #hat { opacity: 1; animation: hat-on .35s cubic-bezier(.3,1.6,.6,1); }
+  [data-state=cooking] #pan, [data-state=asking] #pan,
+  [data-state=cooking] #cake, [data-state=asking] #cake { opacity: 1; }
+  [data-state=cooking] #critter { animation: bob 1s ease-in-out infinite; }
+  [data-state=cooking] #cake { animation: flip 1s cubic-bezier(.3,0,.7,1) infinite; }
+  [data-state=cooking] .steam { animation: steam 1.6s ease-out infinite; }
+  [data-state=cooking] .steam.b { animation-delay: .8s; }
+  @keyframes hat-on { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+  @keyframes flip {
+    0%, 15%, 100% { transform: translateY(0) rotate(0); }
+    55% { transform: translateY(-10px) rotate(180deg); }
+    90% { transform: translateY(0) rotate(360deg); }
+  }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-5px); } }
+
+  /* done: hat pops off, pancake stack, check */
+  [data-state=done] #hat { animation: hat-off .5s ease-in forwards; }
+  [data-state=done] #stack { opacity: 1; animation: pop .4s cubic-bezier(.3,1.6,.6,1); }
+  @keyframes hat-off { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px) rotate(25deg); } }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  [data-state=done] #check, [data-state=asking] #question, [data-state=error] #bang { opacity: 1; animation: pop .4s cubic-bezier(.3,1.6,.6,1); }
+  [data-state=asking] #question { animation: pop .4s cubic-bezier(.3,1.6,.6,1), pulse 1.2s ease-in-out .4s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+  .badge { shape-rendering: geometricPrecision; }
+  .badge text { font: 700 8px system-ui, sans-serif; fill: #fff; text-anchor: middle; }
+</style>
+</head>
+<body data-state="idle">
+<svg viewBox="0 0 40 32" role="button" aria-label="Claude Buddy">
+  <g id="peek"><g id="walk">
+  <g id="critter">
+    <g fill="#D97757">
+      <rect x="11" y="12" width="3" height="2"/><rect x="22" y="12" width="3" height="2"/>
+      <rect x="10" y="14" width="16" height="10"/>
+      <rect x="8" y="18" width="2" height="3"/><rect x="26" y="18" width="2" height="3"/>
+      <rect class="leg" x="12" y="24" width="3" height="3"/><rect class="leg b" x="21" y="24" width="3" height="3"/>
+    </g>
+    <rect class="eye" x="14" y="17" width="2" height="3" fill="#2B1B14"/>
+    <rect class="eye" x="20" y="17" width="2" height="3" fill="#2B1B14"/>
+    <g id="hat">
+      <rect x="11" y="4" width="14" height="5" fill="#fff"/>
+      <rect x="13" y="3" width="4" height="1" fill="#fff"/><rect x="19" y="3" width="4" height="1" fill="#fff"/>
+      <rect x="12" y="9" width="12" height="3" fill="#EDEAE4"/>
+    </g>
+    <g id="pan" fill="#2E2E33">
+      <rect x="28" y="19" width="3" height="1"/><rect x="30" y="19" width="9" height="2"/>
+    </g>
+    <rect id="cake" x="31" y="17" width="7" height="2" fill="#E8B35A"/>
+    <rect class="steam" x="32" y="13" width="1" height="2" fill="#fff"/>
+    <rect class="steam b" x="36" y="12" width="1" height="2" fill="#fff"/>
+  </g>
+  </g></g>
+  <g id="stack">
+    <rect x="29" y="27" width="10" height="1" fill="#fff"/>
+    <rect x="30" y="25" width="8" height="2" fill="#E8B35A"/>
+    <rect x="30" y="23" width="8" height="2" fill="#D9A04A"/>
+    <rect x="30" y="21" width="8" height="2" fill="#E8B35A"/>
+    <rect x="33" y="20" width="2" height="1" fill="#FFE27A"/>
+  </g>
+  <g id="check" class="badge"><circle cx="31" cy="8" r="5" fill="#2EAD5B"/><polyline points="28.5,8 30.3,10 33.7,6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g id="question" class="badge"><circle cx="31" cy="8" r="5" fill="#E5A50A"/><text x="31" y="10.8">?</text></g>
+  <g id="bang" class="badge"><circle cx="31" cy="8" r="5" fill="#D64545"/><text x="31" y="10.8">!</text></g>
+</svg>
+<script src="critter.js"></script>
+</body>
+</html>
